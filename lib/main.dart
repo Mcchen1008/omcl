@@ -1,79 +1,58 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:omcl/src/rust/api/simple.dart';
+import 'package:omcl/index.dart';
 import 'package:omcl/src/rust/frb_generated.dart';
 import 'package:window_manager/window_manager.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final window = WindowManager.instance.getCurrent()!;
-  window.titleBarStyle = TitleBarStyle.hidden; //隐藏系统原生标题栏
 
+  // 初始化 Rust 核心（本阶段只做页面搭建，暂不调用具体的 Rust 功能）。
   await RustLib.init();
-  runApp(const MyApp());
+
+  // 桌面窗口初始化：隐藏系统原生标题栏（由自定义标题栏接管拖动），
+  // 设置初始尺寸与最小尺寸；隐藏标题栏后窗口仍保持可调节大小。
+  final window = WindowManager.instance.getCurrent();
+  if (window != null) {
+    window.titleBarStyle = TitleBarStyle.hidden;
+    // nativeapi 的 Size 与 Flutter 的 Size 是不同类型，用 toNative() 转换。
+    window.minimumSize = const Size(820, 560).toNative();
+    window.setSize(const Size(1100, 720).toNative(), false);
+    window.focus();
+  }
+
+  runApp(const OmclApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+/// 应用根组件：注入 MD3 主题（亮 / 暗两套），并挂载主框架 [Index]。
+class OmclApp extends StatelessWidget {
+  const OmclApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(kWindowCaptionHeight),
-          child: const CustomTitleBar(title: Text('我的主界面')),
-        ),
-        body: Center(
-          child: Text(
-            'Action: Call Rust `greet("Tom")`\nResult: `${greet(name: "Tom")}`',
-          ),
-        ),
-      ),
+      title: 'OMCL',
+      debugShowCheckedModeBanner: false,
+      theme: _buildTheme(Brightness.light),
+      darkTheme: _buildTheme(Brightness.dark),
+      themeMode: ThemeMode.system,
+      builder: (context, child) {
+        // 无边框窗口的虚拟边框：提供窗口阴影与边缘缩放把手（Linux 等平台）。
+        return VirtualWindowFrame(child: child ?? const SizedBox.shrink());
+      },
+      home: const Index(),
     );
   }
 }
 
-/// 专门用于自定义标题栏的组件类
-class CustomTitleBar extends StatelessWidget {
-  const CustomTitleBar({
-    super.key,
-    this.title = const Text('我的应用'),
-    this.backgroundColor,
-  });
-
-  /// 标题文字，可自定义
-  final Widget title;
-
-  /// 标题栏背景色，不传则跟随主题
-  final Color? backgroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return WindowCaption(
-      brightness: Theme.of(context).brightness,
-      backgroundColor: backgroundColor,
-      title: title,
-      // 如果你不想用内置的最小化/最大化/关闭按钮，
-      // 可以取消下面 leading 和 trailing 的注释，用 WindowCaptionButton 完全自定义。
-      // leading: Row(
-      //   mainAxisSize: MainAxisSize.min,
-      //   children: [
-      //     WindowCaptionButton(
-      //       onPressed: () async { /* 自定义行为 */ },
-      //       icon: WindowCaptionButtonIcon.close,
-      //     ),
-      //   ],
-      // ),
-      // trailing: Row(
-      //   mainAxisSize: MainAxisSize.min,
-      //   children: [
-      //     WindowCaptionButton(
-      //       onPressed: () async { await WindowManager.instance.getCurrent()!.minimize(); },
-      //       icon: WindowCaptionButtonIcon.minimize,
-      //     ),
-      //     // ... 最大化、关闭等按钮
-      //   ],
-      // ),
-    );
-  }
+/// 基于 MD3 规范生成主题：由种子色派生出完整的 ColorScheme 色板。
+ThemeData _buildTheme(Brightness brightness) {
+  final colorScheme = ColorScheme.fromSeed(
+    seedColor: const Color(0xFF4C6FB1),
+    brightness: brightness,
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: colorScheme,
+    scaffoldBackgroundColor: colorScheme.surface,
+  );
 }
