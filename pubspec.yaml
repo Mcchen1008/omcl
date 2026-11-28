@@ -41,6 +41,8 @@ dependencies:
   window_manager: ^0.7.0
   # 自定义标题栏 logo 的 SVG 图标渲染。
   flutter_svg: ^2.0.17
+  # 公告等内容的 Markdown 渲染。
+  flutter_markdown: ^0.7.7
   # Material You 动态取色：跟随系统强调色（支持时），否则回退到种子色。
   dynamic_color: ^1.8.1
 
