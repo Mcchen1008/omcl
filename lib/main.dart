@@ -1,3 +1,9 @@
+import 'package:dynamic_color/dynamic_color.dart';
+// dynamic_color 插件基于 SDK 的 flutter/material 类型提供动态取色；
+// 此处导入仅用于类型适配——material_ui 与 flutter/material 的 ColorScheme
+// 是两个不同的类（见 _schemeFromDynamic）。
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as fm;
 import 'package:material_ui/material_ui.dart';
 import 'package:omcl/index.dart';
 import 'package:omcl/src/rust/frb_generated.dart';
@@ -23,36 +29,117 @@ Future<void> main() async {
   runApp(const OmclApp());
 }
 
-/// 应用根组件：注入 MD3 主题（亮 / 暗两套），并挂载主框架 [Index]。
+/// 应用根组件：注入 Material You 主题（亮 / 暗两套），并挂载主框架 [Index]。
+///
+/// 通过 [DynamicColorBuilder] 接入 Material You 动态取色：
+/// 在支持读取系统强调色的平台上（Windows 10+ / 支持 GTK 主题的桌面环境）
+/// 跟随系统取色；不支持时回退到种子色派生的 ColorScheme。
 class OmclApp extends StatelessWidget {
   const OmclApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'OMCL',
-      debugShowCheckedModeBanner: false,
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      builder: (context, child) {
-        // 无边框窗口的虚拟边框：提供窗口阴影与边缘缩放把手（Linux 等平台）。
-        return VirtualWindowFrame(child: child ?? const SizedBox.shrink());
+    return DynamicColorBuilder(
+      // DynamicColorBuilder 回调中的 ColorScheme 是 SDK（flutter/material）的类型，
+      // 与 material_ui 的 ColorScheme 是两个不同的类，需要经 [_schemeFromDynamic] 适配。
+      builder: (fm.ColorScheme? lightDynamic, fm.ColorScheme? darkDynamic) {
+        return MaterialApp(
+          title: 'OMCL',
+          debugShowCheckedModeBanner: false,
+          theme: _buildTheme(
+            lightDynamic != null
+                ? _schemeFromDynamic(lightDynamic)
+                : _seedSchemeLight,
+          ),
+          darkTheme: _buildTheme(
+            darkDynamic != null
+                ? _schemeFromDynamic(darkDynamic)
+                : _seedSchemeDark,
+          ),
+          themeMode: ThemeMode.system,
+          builder: (context, child) {
+            // 无边框窗口的虚拟边框：提供窗口阴影与边缘缩放把手（Linux 等平台）。
+            return VirtualWindowFrame(child: child ?? const SizedBox.shrink());
+          },
+          home: const Index(),
+        );
       },
-      home: const Index(),
     );
   }
 }
 
-/// 基于 MD3 规范生成主题：由种子色派生出完整的 ColorScheme 色板。
-ThemeData _buildTheme(Brightness brightness) {
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: const Color(0xFF4C6FB1),
-    brightness: brightness,
-  );
+/// 不支持系统动态取色时的回退方案：种子色派生的 ColorScheme。
+final ColorScheme _seedSchemeLight = ColorScheme.fromSeed(
+  seedColor: Color(0xFF4C6FB1),
+  brightness: Brightness.light,
+);
+final ColorScheme _seedSchemeDark = ColorScheme.fromSeed(
+  seedColor: Color(0xFF4C6FB1),
+  brightness: Brightness.dark,
+);
+
+/// 基于 MD3 规范生成主题。
+ThemeData _buildTheme(ColorScheme colorScheme) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
     scaffoldBackgroundColor: colorScheme.surface,
+  );
+}
+
+/// 把 dynamic_color 读取的系统动态配色（flutter/material 的 ColorScheme）
+/// 适配为 material_ui 的 ColorScheme：
+/// 将全部色角色作为 fromSeed 的显式覆盖传入——显式传入的角色会被原样采用，
+/// 因此映射结果与系统取色完全一致。
+ColorScheme _schemeFromDynamic(fm.ColorScheme dynamicScheme) {
+  return ColorScheme.fromSeed(
+    seedColor: dynamicScheme.primary,
+    brightness: dynamicScheme.brightness,
+    primary: dynamicScheme.primary,
+    onPrimary: dynamicScheme.onPrimary,
+    primaryContainer: dynamicScheme.primaryContainer,
+    onPrimaryContainer: dynamicScheme.onPrimaryContainer,
+    primaryFixed: dynamicScheme.primaryFixed,
+    primaryFixedDim: dynamicScheme.primaryFixedDim,
+    onPrimaryFixed: dynamicScheme.onPrimaryFixed,
+    onPrimaryFixedVariant: dynamicScheme.onPrimaryFixedVariant,
+    secondary: dynamicScheme.secondary,
+    onSecondary: dynamicScheme.onSecondary,
+    secondaryContainer: dynamicScheme.secondaryContainer,
+    onSecondaryContainer: dynamicScheme.onSecondaryContainer,
+    secondaryFixed: dynamicScheme.secondaryFixed,
+    secondaryFixedDim: dynamicScheme.secondaryFixedDim,
+    onSecondaryFixed: dynamicScheme.onSecondaryFixed,
+    onSecondaryFixedVariant: dynamicScheme.onSecondaryFixedVariant,
+    tertiary: dynamicScheme.tertiary,
+    onTertiary: dynamicScheme.onTertiary,
+    tertiaryContainer: dynamicScheme.tertiaryContainer,
+    onTertiaryContainer: dynamicScheme.onTertiaryContainer,
+    tertiaryFixed: dynamicScheme.tertiaryFixed,
+    tertiaryFixedDim: dynamicScheme.tertiaryFixedDim,
+    onTertiaryFixed: dynamicScheme.onTertiaryFixed,
+    onTertiaryFixedVariant: dynamicScheme.onTertiaryFixedVariant,
+    error: dynamicScheme.error,
+    onError: dynamicScheme.onError,
+    errorContainer: dynamicScheme.errorContainer,
+    onErrorContainer: dynamicScheme.onErrorContainer,
+    outline: dynamicScheme.outline,
+    outlineVariant: dynamicScheme.outlineVariant,
+    surface: dynamicScheme.surface,
+    onSurface: dynamicScheme.onSurface,
+    surfaceDim: dynamicScheme.surfaceDim,
+    surfaceBright: dynamicScheme.surfaceBright,
+    surfaceContainerLowest: dynamicScheme.surfaceContainerLowest,
+    surfaceContainerLow: dynamicScheme.surfaceContainerLow,
+    surfaceContainer: dynamicScheme.surfaceContainer,
+    surfaceContainerHigh: dynamicScheme.surfaceContainerHigh,
+    surfaceContainerHighest: dynamicScheme.surfaceContainerHighest,
+    onSurfaceVariant: dynamicScheme.onSurfaceVariant,
+    inverseSurface: dynamicScheme.inverseSurface,
+    onInverseSurface: dynamicScheme.onInverseSurface,
+    inversePrimary: dynamicScheme.inversePrimary,
+    shadow: dynamicScheme.shadow,
+    scrim: dynamicScheme.scrim,
+    surfaceTint: dynamicScheme.surfaceTint,
   );
 }

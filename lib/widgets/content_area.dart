@@ -29,14 +29,14 @@ class ContentArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      switchInCurve: Curves.easeInOutCubicEmphasized,
-      switchOutCurve: Curves.easeInOutCubicEmphasized.flipped,
+      duration: const Duration(milliseconds: 280),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic.flipped,
       transitionBuilder: (child, animation) {
         return FadeTransition(
           opacity: animation,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.96, end: 1).animate(animation),
+            scale: Tween<double>(begin: 0.92, end: 1).animate(animation),
             child: child,
           ),
         );

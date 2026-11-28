@@ -27,6 +27,11 @@ class _IndexState extends State<Index> {
   /// 当前选中的侧边栏项下标（与内容区联动）。
   int _selectedIndex = 0;
 
+  /// 当前选中项的页面名（展示在标题栏上，与侧边栏共用同一份导航数据）。
+  String get _currentPageLabel => _selectedIndex < sideNavItems.length
+      ? sideNavItems[_selectedIndex].label
+      : taskNavItem.label;
+
   /// 侧边栏选中项变化时回调；重复点击同一项不触发重建。
   void _handleSelect(int index) {
     if (index == _selectedIndex) return;
@@ -41,13 +46,21 @@ class _IndexState extends State<Index> {
       body: Column(
         children: [
           // 顶部自定义标题栏：负责拖动窗口，仅含最小化与关闭按钮。
-          const CustomTitleBar(),
+          CustomTitleBar(pageLabel: _currentPageLabel),
+          // 标题栏与主体的细分隔线（MD3 divider：outlineVariant）。
+          Divider(height: 1, thickness: 1, color: colorScheme.outlineVariant),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // 左侧窄条侧边栏：只显示图标，上下分布。
                 SideNav(selectedIndex: _selectedIndex, onSelect: _handleSelect),
+                // 侧边栏与内容区的细分隔线。
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: colorScheme.outlineVariant,
+                ),
                 // 右侧内容区：展示选中项对应的页面，随侧边栏联动切换。
                 Expanded(child: ContentArea(selectedIndex: _selectedIndex)),
               ],

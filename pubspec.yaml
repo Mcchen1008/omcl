@@ -39,6 +39,8 @@ dependencies:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
   window_manager: ^0.7.0
+  # Material You 动态取色：跟随系统强调色（支持时），否则回退到种子色。
+  dynamic_color: ^1.8.1
 
 dev_dependencies:
   flutter_test:
