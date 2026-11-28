@@ -1,3 +1,6 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -101,9 +104,45 @@ class CustomTitleBar extends StatelessWidget {
 /// 获取当前桌面窗口；在非桌面环境（如 widget 测试）中返回 null。
 Window? get currentDesktopWindow => WindowManager.instance.getCurrent();
 
-/// 圆形应用 logo：主色圆底 + 白色手柄图标，启动时一次性回弹放大。
+/// 圆形应用 logo：
+/// - 优先加载 `assets/icons/svg/` 下的 SVG 图标（按 AssetManifest 自动发现）；
+/// - 无 SVG 时回退到 `assets/icons/png/` 下的 PNG 图标；
+/// - 两者都不存在时使用内置的主色圆底 + Material 图标；
+/// - 图标在固定方框内以 contain 方式缩放，保持清晰不变形，
+///   尺寸按标题栏高度（48）适配，启动时一次性回弹放大。
 class _AppLogo extends StatelessWidget {
   const _AppLogo();
+
+  /// 标题栏内 logo 方框边长（标题栏高 48，留出上下呼吸空间）。
+  static const double _logoSize = 28;
+
+  /// 图标在方框内的内边距（SVG/PNG 图标留少量空隙，视觉与圆底版一致）。
+  static const EdgeInsets _iconPadding = EdgeInsets.all(4);
+
+  /// 在资源清单中按优先级查找 logo 图标：先 SVG，后 PNG。
+  /// 找不到（目录为空 / 清单加载失败）时返回 null，走内置图标回退。
+  static Future<String?> _resolveLogoAsset() async {
+    try {
+      final AssetManifest manifest =
+          await AssetManifest.loadFromAssetBundle(rootBundle);
+      final List<String> assets = manifest.listAssets().toList()..sort();
+      for (final String path in assets) {
+        if (path.startsWith('assets/icons/svg/') && path.endsWith('.svg')) {
+          return path;
+        }
+      }
+      for (final String path in assets) {
+        if (path.startsWith('assets/icons/png/') &&
+            (path.endsWith('.png') || path.endsWith('.webp') ||
+                path.endsWith('.jpg'))) {
+          return path;
+        }
+      }
+    } catch (_) {
+      // 资源清单不可用（如部分测试环境）时静默回退到内置图标。
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,17 +152,43 @@ class _AppLogo extends StatelessWidget {
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeOutBack,
       builder: (context, t, child) => Transform.scale(scale: t, child: child),
-      child: Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: colorScheme.primary,
-        ),
-        child: Icon(
-          Icons.sports_esports_rounded,
-          size: 15,
-          color: colorScheme.onPrimary,
+      child: SizedBox(
+        width: _logoSize,
+        height: _logoSize,
+        child: FutureBuilder<String?>(
+          future: _resolveLogoAsset(),
+          builder: (context, snapshot) {
+            final String? assetPath = snapshot.data;
+            if (assetPath == null) {
+              // 回退：主色圆底 + 白色手柄图标。
+              return Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colorScheme.primary,
+                ),
+                child: Icon(
+                  Icons.sports_esports_rounded,
+                  size: 15,
+                  color: colorScheme.onPrimary,
+                ),
+              );
+            }
+            // 命中 SVG / PNG：contain 缩放，保持清晰不变形。
+            final Widget icon = assetPath.endsWith('.svg')
+                ? SvgPicture.asset(
+                    assetPath,
+                    fit: BoxFit.contain,
+                  )
+                : Image.asset(
+                    assetPath,
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.medium,
+                  );
+            return Padding(
+              padding: _iconPadding,
+              child: icon,
+            );
+          },
         ),
       ),
     );

@@ -39,6 +39,8 @@ dependencies:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
   window_manager: ^0.7.0
+  # 自定义标题栏 logo 的 SVG 图标渲染。
+  flutter_svg: ^2.0.17
   # Material You 动态取色：跟随系统强调色（支持时），否则回退到种子色。
   dynamic_color: ^1.8.1
 
@@ -65,6 +67,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # 标题栏展示用图标（仅用于自定义标题栏，非应用 / 桌面 / 任务栏图标）：
+  # SVG 放 assets/icons/svg/，PNG 放 assets/icons/png/，文件名不限。
+  assets:
+    - assets/icons/svg/
+    - assets/icons/png/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
