@@ -3,8 +3,9 @@ import 'package:window_manager/window_manager.dart';
 
 /// 自定义标题栏：
 /// - 整个标题栏区域包在 [DragToMoveArea] 中，按住拖动即可移动窗口；
-/// - 仅包含「最小化」「关闭」两个按钮（按需求不提供最大化按钮）；
-/// - 高度 48，使用 MD3 表面配色与状态层（state layer）悬停反馈。
+/// - 仅包含「最小化」「关闭」两个圆形按钮（按需求不提供最大化按钮），
+///   参照 HMCL / PCL2 的圆形按钮观感，配色与状态层遵循 MD3 规范；
+/// - 高度 48，使用 MD3 表面配色。
 class CustomTitleBar extends StatelessWidget {
   const CustomTitleBar({super.key});
 
@@ -52,8 +53,9 @@ class CustomTitleBar extends StatelessWidget {
 /// 获取当前桌面窗口；在非桌面环境（如 widget 测试）中返回 null。
 Window? get currentDesktopWindow => WindowManager.instance.getCurrent();
 
-/// 标题栏操作按钮：悬停时显示状态层；
-/// 关闭按钮遵循桌面惯例，悬停时为红色背景、白色图标。
+/// 标题栏操作按钮：MD3 filled-tonal 图标按钮样式的圆形按钮，
+/// 始终显示圆形底色，悬停 / 按下时叠加 MD3 状态层（8% / 12%）；
+/// 关闭按钮遵循桌面惯例，悬停时为红色圆形、白色图标。
 class _CaptionButton extends StatefulWidget {
   const _CaptionButton({
     required this.icon,
@@ -79,34 +81,68 @@ class _CaptionButton extends StatefulWidget {
 }
 
 class _CaptionButtonState extends State<_CaptionButton> {
+  /// 圆形按钮直径（对应 MD3 tonal icon button 的视觉尺寸）。
+  static const double _diameter = 36;
+
+  /// 按钮占位宽度（含左右留白，保证相邻圆形之间有间距）。
+  static const double _slotWidth = 44;
+
   bool _hovering = false;
+  bool _pressing = false;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final Color background;
-    final Color iconColor;
-    if (widget.isCloseButton && _hovering) {
-      background = const Color(0xFFE81123); // 桌面惯例：关闭按钮悬停红色
+
+    // 基础配色：MD3 filled-tonal 图标按钮（secondaryContainer / onSecondaryContainer）。
+    Color background = colorScheme.secondaryContainer;
+    Color iconColor = colorScheme.onSecondaryContainer;
+
+    if (widget.isCloseButton && (_hovering || _pressing)) {
+      // 关闭按钮悬停：桌面惯例红色圆形（参照 PCL2），白色图标。
+      background = const Color(0xFFE81123);
       iconColor = Colors.white;
-    } else if (_hovering) {
-      background = colorScheme.onSurface.withValues(alpha: 0.08); // MD3 状态层
-      iconColor = colorScheme.onSurface;
     } else {
-      background = Colors.transparent;
-      iconColor = colorScheme.onSurfaceVariant;
+      // MD3 状态层：悬停 8%、按下 12%，叠加在 tonal 底色之上。
+      final double overlay =
+          _pressing ? 0.12 : (_hovering ? 0.08 : 0.0);
+      if (overlay > 0) {
+        background = Color.alphaBlend(
+          colorScheme.onSecondaryContainer.withValues(alpha: overlay),
+          background,
+        );
+      }
     }
+
     return Tooltip(
       message: widget.tooltip,
-      child: InkWell(
-        onTap: widget.onTap,
-        onHover: (hovering) => setState(() => _hovering = hovering),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 46,
-          height: CustomTitleBar.height,
-          color: background,
-          child: Icon(widget.icon, size: 18, color: iconColor),
+      child: SizedBox(
+        width: _slotWidth,
+        height: CustomTitleBar.height,
+        child: Center(
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hovering = true),
+            onExit: (_) => setState(() => _hovering = false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => setState(() => _pressing = true),
+              onTapUp: (_) => setState(() => _pressing = false),
+              onTapCancel: () => setState(() => _pressing = false),
+              onTap: widget.onTap,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOutCubic,
+                width: _diameter,
+                height: _diameter,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle, // 圆形按钮
+                  color: background,
+                ),
+                child: Icon(widget.icon, size: 18, color: iconColor),
+              ),
+            ),
+          ),
         ),
       ),
     );
