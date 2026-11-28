@@ -3,6 +3,8 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/accounts.dart';
+
 import 'api/simple.dart';
 
 import 'dart:async';
@@ -84,6 +86,27 @@ abstract class RustLibApi extends BaseApi {
   String crateApiSimpleGreet({required String name});
 
   Future<void> crateApiSimpleInitApp();
+
+  Future<String> crateApiAccountsGenerateOfflineUuid({required String playerName});
+
+  Future<String> crateApiAccountsMicrosoftStartDeviceLogin({required String clientId});
+
+  Future<String> crateApiAccountsMicrosoftPollDeviceLogin({
+    required String clientId,
+    required String deviceCode,
+  });
+
+  Future<String> crateApiAccountsMicrosoftFetchProfile({required String microsoftAccessToken});
+
+  Future<String> crateApiAccountsThirdPartyAuthenticate({
+    required String apiRoot,
+    required String username,
+    required String password,
+  });
+
+  Future<String> crateApiAccountsAccountsLoad();
+
+  Future<String> crateApiAccountsAccountsSave({required String accountsJson});
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -143,6 +166,215 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiSimpleInitAppConstMeta =>
       const TaskConstMeta(debugName: "init_app", argNames: []);
+
+  @override
+  Future<String> crateApiAccountsGenerateOfflineUuid({required String playerName}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(playerName, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAccountsGenerateOfflineUuidConstMeta,
+        argValues: [playerName],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAccountsGenerateOfflineUuidConstMeta =>
+      const TaskConstMeta(debugName: "generate_offline_uuid", argNames: ["player_name"]);
+
+  @override
+  Future<String> crateApiAccountsMicrosoftStartDeviceLogin({required String clientId}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(clientId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAccountsMicrosoftStartDeviceLoginConstMeta,
+        argValues: [clientId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAccountsMicrosoftStartDeviceLoginConstMeta =>
+      const TaskConstMeta(debugName: "microsoft_start_device_login", argNames: ["client_id"]);
+
+  @override
+  Future<String> crateApiAccountsMicrosoftPollDeviceLogin({
+    required String clientId,
+    required String deviceCode,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(clientId, serializer);
+          sse_encode_String(deviceCode, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAccountsMicrosoftPollDeviceLoginConstMeta,
+        argValues: [clientId, deviceCode],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAccountsMicrosoftPollDeviceLoginConstMeta => const TaskConstMeta(
+        debugName: "microsoft_poll_device_login",
+        argNames: ["client_id", "device_code"],
+      );
+
+  @override
+  Future<String> crateApiAccountsMicrosoftFetchProfile({required String microsoftAccessToken}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(microsoftAccessToken, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAccountsMicrosoftFetchProfileConstMeta,
+        argValues: [microsoftAccessToken],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAccountsMicrosoftFetchProfileConstMeta =>
+      const TaskConstMeta(debugName: "microsoft_fetch_profile", argNames: ["microsoft_access_token"]);
+
+  @override
+  Future<String> crateApiAccountsThirdPartyAuthenticate({
+    required String apiRoot,
+    required String username,
+    required String password,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(apiRoot, serializer);
+          sse_encode_String(username, serializer);
+          sse_encode_String(password, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAccountsThirdPartyAuthenticateConstMeta,
+        argValues: [apiRoot, username, password],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAccountsThirdPartyAuthenticateConstMeta => const TaskConstMeta(
+        debugName: "third_party_authenticate",
+        argNames: ["api_root", "username", "password"],
+      );
+
+  @override
+  Future<String> crateApiAccountsAccountsLoad() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAccountsAccountsLoadConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAccountsAccountsLoadConstMeta =>
+      const TaskConstMeta(debugName: "accounts_load", argNames: []);
+
+  @override
+  Future<String> crateApiAccountsAccountsSave({required String accountsJson}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(accountsJson, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAccountsAccountsSaveConstMeta,
+        argValues: [accountsJson],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiAccountsAccountsSaveConstMeta =>
+      const TaskConstMeta(debugName: "accounts_save", argNames: ["accounts_json"]);
 
   @protected
   String dco_decode_String(dynamic raw) {
