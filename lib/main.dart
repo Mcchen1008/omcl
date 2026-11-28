@@ -33,7 +33,8 @@ Future<void> main() async {
 ///
 /// 通过 [DynamicColorBuilder] 接入 Material You 动态取色：
 /// 在支持读取系统强调色的平台上（Windows 10+ / 支持 GTK 主题的桌面环境）
-/// 跟随系统取色；不支持时回退到种子色派生的 ColorScheme。
+/// 跟随系统取色；不支持时回退到「橙黄 × vibrant」鲜活暖色配色（见
+/// [_seedSchemeLight] / [_seedSchemeDark]）。
 class OmclApp extends StatelessWidget {
   const OmclApp({super.key});
 
@@ -68,14 +69,19 @@ class OmclApp extends StatelessWidget {
   }
 }
 
-/// 不支持系统动态取色时的回退方案：种子色派生的 ColorScheme。
+/// 默认展示的「鲜活年轻」配色：橙黄种子 + vibrant 方案变体
+/// （主色 #8E4E00，亮色表面为奶油暖白、容器带蜜桃橙晕染，
+/// 三级色为阳光黄；暗色模式下主色为亮橙 #FFB778）。
+/// 在不支持系统动态取色的平台上使用；支持时仍优先跟随系统取色。
 final ColorScheme _seedSchemeLight = ColorScheme.fromSeed(
-  seedColor: Color(0xFF4C6FB1),
+  seedColor: Color(0xFFFF9100),
   brightness: Brightness.light,
+  dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
 );
 final ColorScheme _seedSchemeDark = ColorScheme.fromSeed(
-  seedColor: Color(0xFF4C6FB1),
+  seedColor: Color(0xFFFF9100),
   brightness: Brightness.dark,
+  dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
 );
 
 /// 基于 MD3 规范生成主题。
