@@ -1,6 +1,6 @@
 # OMCL
 
-OMCL（Open Minecraft Launcher）是一个基于 Flutter 的 Minecraft 启动器项目，核心逻辑计划由 Rust 实现，通过 flutter_rust_bridge 接入 Flutter 层。
+OMCL（oh Minecraft Launch）是一个基于 Flutter 的 Minecraft 启动器项目，核心逻辑计划由 Rust 实现，通过 flutter_rust_bridge 接入 Flutter 层。
 
 > **⚠️ 请注意：本项目目前仅为原型 demo，不能正常使用。** 界面仍处于测试阶段，所有页面均为占位实现，不含任何真实的 Minecraft 启动、下载、登录或版本管理逻辑，请勿将其用于实际游玩。
 
